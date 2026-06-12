@@ -9,6 +9,8 @@ function App() {
   const [assistType, setAssistType] = useState("");
   const [message, setMessage] = useState("");
   const [mobilityOption, setMobilityOption] = useState("");
+  const [fromLocation, setFromLocation] = useState("");
+  const [toLocation, setToLocation] = useState("");
   const [reminderTitle, setReminderTitle] = useState("");
   const [reminderDate, setReminderDate] = useState("");
   const [reminderTime, setReminderTime] = useState("");
@@ -54,11 +56,11 @@ function App() {
     }
 
     if (assistType === "Mobility Assist") {
-      if (!mobilityOption) {
-        setStatusMessage("Please select a mobility option.");
+      if (!fromLocation || !toLocation || !mobilityOption) {
+        setStatusMessage("Please enter from location, destination, and mobility option.");
         return;
       }
-      payload.mobility_option = mobilityOption;
+      payload.mobility_option = `From: ${fromLocation} | To: ${toLocation} | Support: ${mobilityOption}`;
     }
 
     if (assistType === "Reminder Assist") {
@@ -101,7 +103,11 @@ function App() {
 
   const returnDashboard = () => {
     setMessage("");
+    setFromLocation("");
+    setToLocation("");
     setMobilityOption("");
+    setFromLocation("");
+    setToLocation("");
     setReminderTitle("");
     setReminderDate("");
     setReminderTime("");
@@ -185,35 +191,68 @@ function App() {
               </div>
             )}
 
-            <button onClick={submitRequest}>Generate Voice Message</button>
+            <button
+              onClick={() => {
+                if (!message) {
+                  setStatusMessage("Please type a message.");
+                  return;
+        }
+
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = "en-US";
+    speech.rate = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+
+    submitRequest();
+  }}
+>
+  Generate Voice Message
+</button>
             <button className="secondary" onClick={returnDashboard}>Back</button>
           </div>
         )}
 
         {screen === "Mobility Assist" && (
-          <div className="card">
-            <h2>Mobility Assist</h2>
-            <p className="small-text">Select your mobility support preference.</p>
+  <div className="card">
+    <h2>Mobility Assist</h2>
+    <p className="small-text">
+      Enter your route details and select mobility support.
+    </p>
 
-            <select
-              value={mobilityOption}
-              onChange={(e) => setMobilityOption(e.target.value)}
-            >
-              <option value="">Select option</option>
-              <option value="Wheelchair accessible route">
-                Wheelchair accessible route
-              </option>
-              <option value="Step-free navigation">Step-free navigation</option>
-              <option value="Reduced walking distance">
-                Reduced walking distance
-              </option>
-              <option value="Elderly-friendly route">Elderly-friendly route</option>
-            </select>
+    <input
+      type="text"
+      placeholder="From location"
+      value={fromLocation}
+      onChange={(e) => setFromLocation(e.target.value)}
+    />
 
-            <button onClick={submitRequest}>Save Mobility Support</button>
-            <button className="secondary" onClick={returnDashboard}>Back</button>
-          </div>
-        )}
+    <input
+      type="text"
+      placeholder="Destination"
+      value={toLocation}
+      onChange={(e) => setToLocation(e.target.value)}
+    />
+
+    <select
+      value={mobilityOption}
+      onChange={(e) => setMobilityOption(e.target.value)}
+    >
+      <option value="">Select option</option>
+      <option value="Wheelchair accessible route">
+        Wheelchair accessible route
+      </option>
+      <option value="Step-free navigation">Step-free navigation</option>
+      <option value="Reduced walking distance">
+        Reduced walking distance
+      </option>
+      <option value="Elderly-friendly route">Elderly-friendly route</option>
+    </select>
+
+    <button onClick={submitRequest}>Save Mobility Support</button>
+    <button className="secondary" onClick={returnDashboard}>Back</button>
+  </div>
+)}
 
         {screen === "Reminder Assist" && (
           <div className="card">
